@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中大海工智慧风电监管平台 - 演示版</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .demo-notice {
+            position: absolute;
+            top: 90px;
+            right: 20px;
+            background: rgba(255, 170, 0, 0.9);
+            color: #000;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            z-index: 9999;
+            box-shadow: 0 4px 15px rgba(255, 170, 0, 0.5);
+            animation: fadeIn 0.5s;
+        }
+        .demo-notice::before {
+            content: "⚠️ ";
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-notice">
+        演示模式 - 使用模拟数据
+    </div>
+
+    <div class="container">
+        <!-- 顶部标题 -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-text">中大海工</span>
+                <span class="title">智慧风电监管平台 [演示版]</span>
+            </div>
+            <div class="header-right">
+                <div class="datetime" id="datetime"></div>
+            </div>
+        </header>
+
+        <!-- 主体内容 -->
+        <main class="main-content">
+            <!-- 左侧面板 -->
+            <aside class="left-panel">
+                <!-- O&M统计 -->
+                <div class="panel-section">
+                    <div class="section-title">O&M统计</div>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-icon">⚙️</div>
+                            <div class="stat-value" id="totalTurbines">16</div>
+                            <div class="stat-label">总数</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon">🔧</div>
+                            <div class="stat-value" id="faultTurbines">5</div>
+                            <div class="stat-label">故障</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon">⏱️</div>
+                            <div class="stat-value" id="avgTime">8.5</div>
+                            <div class="stat-label">风场耗时</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 实时指标 -->
+                <div class="panel-section">
+                    <div class="section-title">实时指标 <span class="en-title">Real Time Index</span></div>
+                    <div class="indicator-item">
+                        <div class="indicator-label">负荷</div>
+                        <div class="indicator-value">
+                            <span id="load">12.02</span>
+                            <span class="unit">GW</span>
+                        </div>
+                        <div class="indicator-bar">
+                            <div class="bar-fill" id="loadBar" style="width: 75%"></div>
+                        </div>
+                    </div>
+                    <div class="indicator-item">
+                        <div class="indicator-label">风场输出功率</div>
+                        <div class="indicator-value">
+                            <span id="output">145.8</span>
+                            <span class="unit">MW</span>
+                        </div>
+                        <div class="indicator-bar">
+                            <div class="bar-fill" id="outputBar" style="width: 85%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 机组状态统计 -->
+                <div class="panel-section">
+                    <div class="section-title">机组状态统计 <span class="en-title">Number of States</span></div>
+                    <div class="state-list">
+                        <div class="state-item">
+                            <span class="state-icon running"></span>
+                            <span class="state-label">开机</span>
+                            <span class="state-value" id="runningCount">10</span>
+                        </div>
+                        <div class="state-item">
+                            <span class="state-icon stopped"></span>
+                            <span class="state-label">停机</span>
+                            <span class="state-value" id="stoppedCount">1</span>
+                        </div>
+                        <div class="state-item">
+                            <span class="state-icon fault"></span>
+                            <span class="state-label">故障</span>
+                            <span class="state-value" id="faultCount">3</span>
+                        </div>
+                        <div class="state-item">
+                            <span class="state-icon maintenance"></span>
+                            <span class="state-label">维护</span>
+                            <span class="state-value" id="maintenanceCount">2</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- 中间风场可视化 -->
+            <section class="center-panel">
+                <div class="windfarm-container" id="windfarmView">
+                    <canvas id="windfarmCanvas"></canvas>
+                    
+                    <!-- 运维船舶信息 -->
+                    <div class="vessel-info" id="vesselInfo">
+                        <div class="info-card">
+                            <div class="card-title">运维调度状态</div>
+                            <div id="vesselStatus">
+                                <div style="margin-bottom: 10px; padding: 8px; background: rgba(0,100,200,0.2); border-radius: 5px;">
+                                    <div style="color: #00d4ff; font-weight: bold; margin-bottom: 5px;">V1 (CTV)</div>
+                                    <div style="color: rgba(255,255,255,0.8); font-size: 12px;">
+                                        分配风机: 3 台<br>速度: 15 km/h
+                                    </div>
+                                </div>
+                                <div style="margin-bottom: 10px; padding: 8px; background: rgba(0,100,200,0.2); border-radius: 5px;">
+                                    <div style="color: #00d4ff; font-weight: bold; margin-bottom: 5px;">V2 (CTV)</div>
+                                    <div style="color: rgba(255,255,255,0.8); font-size: 12px;">
+                                        分配风机: 2 台<br>速度: 15 km/h
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 风机详情弹窗 -->
+                    <div class="turbine-detail" id="turbineDetail" style="display: none;">
+                        <div class="detail-header">
+                            <span id="detailTitle">风机详情</span>
+                            <button class="close-btn" onclick="closeTurbineDetail()">×</button>
+                        </div>
+                        <div class="detail-content" id="detailContent"></div>
+                    </div>
+                </div>
+
+                <!-- 底部图表 -->
+                <div class="charts-row">
+                    <div class="chart-container">
+                        <div class="chart-title">发电量趋势</div>
+                        <canvas id="powerChart"></canvas>
+                    </div> 
+                </div>
+            </section>
+
+            <!-- 右侧面板 -->
+            <aside class="right-panel">
+                <!-- 环境参数 -->
+                <div class="panel-section">
+                    <div class="section-title">环境参数 <span class="en-title">Environment</span></div>
+                    <div class="env-grid">
+                        <div class="env-item">
+                            <div class="env-icon">💨</div>
+                            <div class="env-label">风速</div>
+                            <div class="env-value"><span id="windSpeed">15</span> <span class="unit">km</span></div>
+                        </div>
+                        <div class="env-item">
+                            <div class="env-icon">🧭</div>
+                            <div class="env-label">风向</div>
+                            <div class="env-value"><span id="windDir">60</span> <span class="unit">mm</span></div>
+                        </div>
+                        <div class="env-item">
+                            <div class="env-icon">🌡️</div>
+                            <div class="env-label">温度</div>
+                            <div class="env-value"><span id="temp">18</span> <span class="unit">m/s</span></div>
+                        </div>
+                        <div class="env-item">
+                            <div class="env-icon">💧</div>
+                            <div class="env-label">湿度</div>
+                            <div class="env-value"><span id="humidity">50</span> <span class="unit">hpa</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 发电统计 -->
+                <div class="panel-section">
+                    <div class="section-title">发电统计 <span class="en-title">Generation Statistics</span></div>
+                    <div class="gen-stats">
+                        <div class="gen-item">
+                            <div class="gen-icon">📅</div>
+                            <div class="gen-info">
+                                <div class="gen-label">日发电量</div>
+                                <div class="gen-value"><span id="dailyGen">150</span></div>
+                            </div>
+                        </div>
+                        <div class="gen-item">
+                            <div class="gen-icon">📊</div>
+                            <div class="gen-info">
+                                <div class="gen-label">月发电量</div>
+                                <div class="gen-value"><span id="monthlyGen">3750</span></div>
+                            </div>
+                        </div>
+                        <div class="gen-item">
+                            <div class="gen-icon">💰</div>
+                            <div class="gen-info">
+                                <div class="gen-label">累计发电量</div>
+                                <div class="gen-value"><span id="totalGen">380000</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 月度趋势图 -->
+                    <div class="trend-chart">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- 节能减排 -->
+                <div class="panel-section">
+                    <div class="section-title">节能减排 <span class="en-title">Energy Conservation</span></div>
+                    <div class="conservation-stats">
+                        <div class="cons-item">
+                            <div class="cons-label">节约标煤(t)</div>
+                            <div class="cons-value" id="coalSaving">1520000</div>
+                            <div class="cons-bar">
+                                <div class="bar-fill-green" style="width: 85%"></div>
+                            </div>
+                        </div>
+                        <div class="cons-item">
+                            <div class="cons-label">减排CO2(t)</div>
+                            <div class="cons-value" id="co2Reduction">60800</div>
+                            <div class="cons-bar">
+                                <div class="bar-fill-green" style="width: 70%"></div>
+                            </div>
+                        </div>
+                        <div class="cons-item">
+                            <div class="cons-label">减排NOX(t)</div>
+                            <div class="cons-value" id="noxReduction">38000</div>
+                            <div class="cons-bar">
+                                <div class="bar-fill-green" style="width: 60%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // 演示版：直接使用模拟数据
+        console.log('%c演示模式', 'color: orange; font-size: 16px; font-weight: bold');
+        console.log('前端界面预览，不需要后端服务');
+        
+        // 覆盖loadDataFromBackend函数，直接加载模拟数据
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('加载模拟数据...');
+            setTimeout(() => {
+                loadMockData();
+            }, 100);
+        });
+    </script>
+</body>
+</html>
+
